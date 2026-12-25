@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { getOwnedEvent } from "@/lib/data";
+import { deleteBand, getOwnedEvent } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
 import { GEAR_KINDS } from "@/lib/domain";
 import { randomToken } from "@/lib/password";
@@ -92,10 +92,7 @@ export async function addBand(eventId: string, form: FormData) {
 export async function removeBand(eventId: string, bandId: string) {
   const user = await requireUser();
   if (!(await getOwnedEvent(eventId, user.id))) return;
-  const db = await getDb();
-  await db
-    .delete(schema.bands)
-    .where(and(eq(schema.bands.id, bandId), eq(schema.bands.eventId, eventId)));
+  await deleteBand(eventId, bandId);
   refresh();
 }
 

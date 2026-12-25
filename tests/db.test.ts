@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { bandDetailsSchema } from "@/lib/domain";
-import { buildSnapshot, getBandByToken, getBands, getGear, getOwnedEvent, listEvents } from "@/lib/data";
+import { buildSnapshot, deleteBand, getBandByToken, getBands, getGear, getOwnedEvent, listEvents } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
 import { createDemoAccount } from "@/lib/demo";
 import { gearReport } from "@/lib/gear";
@@ -63,6 +63,21 @@ describe("data layer (in-memory Postgres)", () => {
     expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
     expect(snap.slots).toHaveLength(5);
     expect(snap.slots[0].status).toBe("next");
+  });
+
+  it("keeps the band that is on stage when asked to remove it", async () => {
+    const db = await getDb();
+    const [first, second] = await getBands(demo.eventId);
+    await db
+      .update(schema.events)
+      .set({ liveStatus: "live", liveBandId: second.id, liveStartedAt: new Date() })
+      .where(eq(schema.events.id, demo.eventId));
+
+    await deleteBand(demo.eventId, second.id);
+    await deleteBand(demo.eventId, first.id);
+    const left = (await getBands(demo.eventId)).map((b) => b.id);
+    expect(left).toContain(second.id);
+    expect(left).not.toContain(first.id);
   });
 
   it("deletes bands when their event is deleted", async () => {

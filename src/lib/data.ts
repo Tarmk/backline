@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, notExists } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import type { BandRow, EventRow } from "./db/schema";
 import { GEAR_KINDS, type GearKind } from "./domain";
@@ -57,6 +57,27 @@ export async function getBands(eventId: string): Promise<BandRow[]> {
     .from(schema.bands)
     .where(eq(schema.bands.eventId, eventId))
     .orderBy(asc(schema.bands.position), asc(schema.bands.createdAt));
+}
+
+/**
+ * Remove a band from an event, unless it is on stage right now: the running
+ * order is timed from that band, so removing it would lose the show's place.
+ */
+export async function deleteBand(eventId: string, bandId: string): Promise<void> {
+  const db = await getDb();
+  const onStage = db
+    .select({ id: schema.events.id })
+    .from(schema.events)
+    .where(
+      and(
+        eq(schema.events.id, eventId),
+        eq(schema.events.liveStatus, "live"),
+        eq(schema.events.liveBandId, bandId),
+      ),
+    );
+  await db
+    .delete(schema.bands)
+    .where(and(eq(schema.bands.id, bandId), eq(schema.bands.eventId, eventId), notExists(onStage)));
 }
 
 /** A band the organiser `userId` owns, with its event. */

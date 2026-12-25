@@ -72,6 +72,7 @@ export const zh: Dict = {
   "event.open": "打开",
   "event.remove": "移除",
   "event.removeConfirm": "从活动中移除 {name}？",
+  "event.removeOnStage": "该乐队正在台上",
   "event.moveUp": "上移",
   "event.moveDown": "下移",
   "event.share": "分享链接",
