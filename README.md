@@ -47,6 +47,7 @@ Built for multi-band nights like Battle of the Bands, where the "system" is usua
 - **Polling instead of websockets for live updates.** Phones fetch a small JSON snapshot every 4 seconds. It works behind any host or proxy and recovers by itself after venue Wi-Fi drops out, and at gig scale (tens of phones) the load is trivial. Countdowns are corrected for each phone's clock skew using the server's time.
 - **The schedule is computed, not stored.** Only the plan (start time, set lengths, changeover) and three bits of live state (which band is on, when it really started, a manual delay) are saved. Every displayed time is derived by one pure, tested function, so nothing can drift out of sync.
 - **Bands are authorised by an unguessable link token**, organisers by a session cookie. Session tokens are stored hashed. Passwords use scrypt from Node's standard library.
+- **Sign-in tries are limited in Postgres**, because serverless instances share no memory. The main limit is per email and network together (10 tries in 15 minutes), so someone guessing a password can't lock the organiser out on the night.
 - **Timezones are explicit.** Events store the venue's local date and time plus an IANA timezone, and conversion uses `Intl` with no date library.
 
 ## Run it locally

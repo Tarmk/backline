@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -9,9 +9,10 @@ import { createSession, destroySession } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { createDemoAccount } from "@/lib/demo";
 import { LANG_COOKIE, type DictKey } from "@/lib/i18n";
+import { clientIp, countAttempt, forgiveAttempt } from "@/lib/login-limit";
 import { hashPassword, verifyPassword } from "@/lib/password";
 
-export type AuthState = { error?: DictKey; email?: string; name?: string };
+export type AuthState = { error?: DictKey; retryMin?: number; email?: string; name?: string };
 
 const signupSchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -54,12 +55,18 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
 
+  // Counted before the password is checked, so a burst of parallel tries can't slip through.
+  const ip = clientIp(await headers());
+  const limit = await countAttempt(email, ip);
+  if (!limit.allowed) return { error: "auth.tooMany", retryMin: limit.retryMin, email };
+
   const db = await getDb();
   const rows = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1);
   const user = rows[0];
   if (!user || user.isGuest || !(await verifyPassword(password, user.passwordHash))) {
     return { error: "auth.invalid", email };
   }
+  await forgiveAttempt(email, ip);
   await createSession(user.id);
   redirect("/dashboard");
 }

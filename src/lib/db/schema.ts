@@ -34,6 +34,17 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
+/** Counts sign-in attempts. Keys are hashed, so no email or IP address is kept. */
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("login_attempts_reset_idx").on(t.resetAt)],
+);
+
 export const gear = pgTable(
   "gear",
   {

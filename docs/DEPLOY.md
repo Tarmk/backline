@@ -33,6 +33,8 @@ Caddy gets an HTTPS certificate for your domain automatically. Updating later:
 git pull && docker compose up -d --build
 ```
 
+Keep the app behind Caddy (or another proxy that sets `X-Forwarded-For` itself). The sign-in limit relies on that header to tell visitors apart.
+
 Backups:
 
 ```bash
