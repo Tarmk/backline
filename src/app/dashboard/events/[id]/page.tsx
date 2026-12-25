@@ -42,6 +42,7 @@ export default async function EventPage({ params }: PageProps<"/dashboard/events
               inputCount: b.inputs.length,
               editPath: `/b/${b.editToken}`,
               start: formatClock(slots[i].plannedStart, event.timezone),
+              onStage: slots[i].status === "live",
             }))}
           />
           <form action={addBand.bind(null, event.id)} className="mt-4 flex gap-2">

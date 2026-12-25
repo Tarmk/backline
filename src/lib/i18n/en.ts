@@ -70,6 +70,7 @@ export const en = {
   "event.open": "Open",
   "event.remove": "Remove",
   "event.removeConfirm": "Remove {name} from this event?",
+  "event.removeOnStage": "This band is on stage",
   "event.moveUp": "Move up",
   "event.moveDown": "Move down",
   "event.share": "Links to share",

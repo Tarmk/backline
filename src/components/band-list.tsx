@@ -15,6 +15,7 @@ export type BandListItem = {
   inputCount: number;
   editPath: string;
   start: string;
+  onStage: boolean;
 };
 
 const STATUS_STYLE: Record<BandStatus, string> = {
@@ -97,6 +98,8 @@ export function BandList({ eventId, bands }: { eventId: string; bands: BandListI
             <button
               type="button"
               className="btn btn-ghost btn-sm btn-danger"
+              disabled={band.onStage}
+              title={band.onStage ? t("event.removeOnStage") : undefined}
               onClick={() => {
                 if (window.confirm(t("event.removeConfirm", { name: band.name }))) {
                   start(async () => {
