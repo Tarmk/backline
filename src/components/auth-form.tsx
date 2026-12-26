@@ -37,7 +37,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       </div>
       {state.error && (
         <p role="alert" className="text-sm text-live">
-          {t(state.error)}
+          {t(state.error, { min: state.retryMin ?? 0 })}
         </p>
       )}
       <PendingButton className="btn btn-primary w-full">

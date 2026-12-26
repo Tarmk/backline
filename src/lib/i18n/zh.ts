@@ -39,6 +39,7 @@ export const zh: Dict = {
   "auth.noAccount": "还没有账号？",
   "auth.haveAccount": "已经有账号了？",
   "auth.invalid": "邮箱或密码错误。",
+  "auth.tooMany": "尝试次数过多，请 {min} 分钟后再试。",
   "auth.emailTaken": "该邮箱已被注册。",
   "auth.passwordShort": "密码至少需要 8 个字符。",
   "auth.checkFields": "请检查填写内容后重试。",

@@ -37,6 +37,7 @@ export const en = {
   "auth.noAccount": "No account yet?",
   "auth.haveAccount": "Already have an account?",
   "auth.invalid": "Wrong email or password.",
+  "auth.tooMany": "Too many tries. Please wait {min} min and try again.",
   "auth.emailTaken": "An account with that email already exists.",
   "auth.passwordShort": "Password must be at least 8 characters.",
   "auth.checkFields": "Please check the fields and try again.",
